@@ -1,7 +1,7 @@
 name: Monitor de granizo
 on:
   schedule:
-  - cron: "13,43 * * * *"
+    - cron: "13,43 * * * *"
   workflow_dispatch:
     inputs:
       teste:
