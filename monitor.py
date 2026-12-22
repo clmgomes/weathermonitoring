@@ -37,13 +37,19 @@ def calcular(h, i):
 
 def whatsapp(texto):
     q = urllib.parse.urlencode(dict(phone=env("WHATS_PHONE"), text=texto, apikey=env("WHATS_APIKEY")))
-    urllib.request.urlopen("https://api.callmebot.com/whatsapp.php?" + q, timeout=30).read()
+    r = urllib.request.urlopen("https://api.callmebot.com/whatsapp.php?" + q, timeout=30).read().decode(errors="ignore")
+    for segredo in (env("WHATS_APIKEY"), env("WHATS_PHONE").lstrip("+")):
+        r = r.replace(segredo, "***") if segredo else r
+    print("CallMeBot:", r[:400])
+    if "ERROR" in r or "invalid" in r.lower():
+        raise RuntimeError("CallMeBot recusou")
 
 def email(texto):
     m = EmailMessage()
     m["Subject"], m["From"], m["To"] = "Alerta de granizo", env("EMAIL_USER"), env("EMAIL_TO")
     m.set_content(texto)
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as s:
+        s.starttls()
         s.login(env("EMAIL_USER"), env("EMAIL_PASS"))
         s.send_message(m)
 
